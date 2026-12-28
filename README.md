@@ -23,3 +23,6 @@ Then open `dashboard.html` in a browser (internet needed for the charts).
 
 ## Tech stack
 Python, pandas, SQLite, Chart.js, Power BI
+
+## Live dashboard
+[Open the interactive dashboard](https://YOUR-USERNAME.github.io/holiday-airline-passenger-analysis/)
