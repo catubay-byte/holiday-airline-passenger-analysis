@@ -4,7 +4,7 @@ python build.py   (keep template.html in the same folder)
 
 https://catubay-byte.github.io/holiday-airline-passenger-analysis/
 
-I've built the project on made-up sample data (6,344 bookings, 2024–2025, fictional airlines). The Power BI .pbix file isn't included because I can't create one here; powerbi_guide.md gives you the load script, measures and page layout to build it.
+I've built the project on made-up sample data (6,344 bookings, 2024–2025, fictional airlines). The powerbi_guide.md gives you the load script, measures and page layout to build it.
 
 Problem: holiday demand raises fares and delays and lowers passenger ratings. In this sample, Christmas–New Year compared with non-holiday dates shows:
 
