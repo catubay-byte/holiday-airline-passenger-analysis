@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Flights Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Colours as variables, with a dark-mode set */
+:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#12263f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b2b;--card:#182a42;--ink:#e8f0fa}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",sans-serif}
+/* Responsive grids for slicers, KPIs and charts */
+.g{display:grid;gap:10px;margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.c{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.b{background:var(--card);border-radius:6px;padding:10px;min-width:0}
+select{width:100%;padding:6px}b{display:block;font-size:24px}h2{font-size:15px;margin:0 0 6px}
+</style></head><body>
+<h1>Holiday flights: passengers, fares and delays</h1><p>Synthetic sample data for demonstration.</p>
+<div class="g" id="slicers"></div><div class="g" id="kpis"></div><div class="g c" id="charts"></div>
+<script>
+const D=__DATA__;                       // rows: year,holiday,airline,route,window,fare,status,rating
+const names=["Year","Holiday","Airline","Route","Booking window"], sel={}, made=[];
+// Build one dropdown slicer per dimension
+names.forEach((n,i)=>{const d=document.createElement("label");d.className="b";d.textContent=n;
+ const s=document.createElement("select");s.add(new Option("All",""));
+ [...new Set(D.map(r=>r[i]))].sort().forEach(v=>s.add(new Option(v,v)));
+ s.onchange=()=>{sel[i]=s.value;draw()};d.append(s);slicers.append(d)});
+const avg=(a,f)=>a.length?a.reduce((t,r)=>t+f(r),0)/a.length:0;
+const pct=(a,s)=>+(100*avg(a,r=>r[6]===s)).toFixed(1);
+// Chart list: title, type, grouping column, measure
+const C=[["Passengers by holiday","bar",1,a=>a.length],
+ ["Average fare by booking window (PHP)","line",4,a=>Math.round(avg(a,r=>r[5]))],
+ ["Delay rate by airline (%)","bar",2,a=>pct(a,"Delayed"),"y"],
+ ["Flight status","doughnut",6,a=>a.length],
+ ["Passengers by route","pie",3,a=>a.length],
+ ["Average rating by holiday","radar",1,a=>+avg(a,r=>r[7]).toFixed(2)]];
+C.forEach(c=>{const d=document.createElement("div");d.className="b";d.innerHTML="<h2>"+c[0]+"</h2><canvas></canvas>";charts.append(d)});
+const order=["0-7 days","8-30 days","31-60 days","61+ days"];
+function draw(){
+ const f=D.filter(r=>names.every((n,i)=>!sel[i]||String(r[i])===sel[i]));   // apply slicers
+ // KPI cards
+ kpis.innerHTML=[["Passengers",f.length.toLocaleString()],["Average fare","₱"+Math.round(avg(f,r=>r[5])).toLocaleString()],
+  ["Delayed",pct(f,"Delayed")+"%"],["Cancelled",pct(f,"Cancelled")+"%"],["Rating (of 5)",avg(f,r=>r[7]).toFixed(2)]]
+  .map(k=>`<div class="b">${k[0]}<b>${f.length?k[1]:"–"}</b></div>`).join("");
+ made.splice(0).forEach(c=>c.destroy());
+ const ink=getComputedStyle(document.body).color; Chart.defaults.color=ink;
+ // Redraw every chart from the filtered rows
+ C.forEach(([t,type,col,m,axis],i)=>{
+  let L=[...new Set(f.map(r=>r[col]))].sort(); if(col===4)L=order.filter(x=>L.includes(x));
+  const round=["pie","doughnut"].includes(type);
+  made.push(new Chart(charts.children[i].querySelector("canvas"),{type,
+   data:{labels:L,datasets:[{label:t,data:L.map(v=>m(f.filter(r=>r[col]===v))),borderColor:"#1f6fb2",
+    backgroundColor:round?["#1f6fb2","#f2a93b","#d1495b","#2a9d8f","#8d6cab"]:"rgba(31,111,178,.6)"}]},
+   options:{indexAxis:axis||"x",plugins:{legend:{display:round}}}}))});
+}
+draw();
+</script></body></html>
